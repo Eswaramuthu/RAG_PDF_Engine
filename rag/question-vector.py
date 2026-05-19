@@ -5,7 +5,7 @@ import os
 from groq import Groq
 
 # ✅ Set your Groq API key here
-GROQ_API_KEY = "YOUR_GROQ_API_KEY"
+GROQ_API_KEY = YOUR_GROQ_API_KEY_HERE 
 
 client = Groq(api_key=GROQ_API_KEY)
 
@@ -27,14 +27,16 @@ def ask_question(question, chunks, metadata, index, total_pages, vectorizer):
         print(f"🔍 Found {len(indices[0])} relevant chunks:")
         for i, (score, idx) in enumerate(zip(scores[0], indices[0])):
             page_num = metadata[idx]['estimated_page']
-            print(f"   Chunk {i + 1}: Score {score:.3f} (≈Page {page_num})")
+            source = metadata[idx].get('source', 'document')
+            print(f"   Chunk {i + 1}: Score {score:.3f} ({source} Page {page_num})")
 
         # Build context
         context_parts = []
         for idx in indices[0]:
             chunk_text = chunks[idx]
             page_num = metadata[idx]['estimated_page']
-            context_parts.append(f"[Page {page_num}]: {chunk_text}")
+            source = metadata[idx].get('source', 'document')
+            context_parts.append(f"[{source} Page {page_num}]: {chunk_text}")
 
         context = '\n\n'.join(context_parts)
 
@@ -44,7 +46,7 @@ def ask_question(question, chunks, metadata, index, total_pages, vectorizer):
             messages=[
                 {
                     "role": "system",
-                    "content": f"You are answering questions about a {total_pages}-page document. Mention page numbers when relevant."
+                    "content": f"You are answering questions about a document collection of {total_pages} pages. Mention page numbers and source files when relevant."
                 },
                 {
                     "role": "user",
